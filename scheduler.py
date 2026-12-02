@@ -2,7 +2,8 @@ import logging
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.jobstores.memory import MemoryJobStore
-from db import db, Schedule
+from extensions import db
+from models import Schedule
 
 logger = logging.getLogger(__name__)
 
@@ -41,10 +42,10 @@ def _job(router_id, backup_type, schedule_id):
         return
     with _app.app_context():
         try:
-            from app import perform_backup
-            perform_backup(router_id, backup_type,
-                           triggered_by=f'schedule:{schedule_id}',
-                           schedule_id=schedule_id)
+            from services import BackupService
+            BackupService.perform(router_id, backup_type,
+                                  triggered_by=f'schedule:{schedule_id}',
+                                  schedule_id=schedule_id)
         except Exception as exc:
             logger.error(f'Scheduled backup failed (router={router_id}): {exc}')
             _emit(router_id, 'backup_failed', str(exc))

@@ -139,9 +139,18 @@ sudo chmod -R u+rwX logs backups
 
 ## Struktur repositori penting
 
-- `app.py`: aplikasi Flask utama
+- `app.py`: application factory (composition root) — `create_app()`, `app = create_app()`
+- `routes.py`: peta URL → controller (`app.add_url_rule`)
+- `controllers/`: lapisan controller (request/response, auth, CSRF)
+- `services/`: lapisan service (business logic: backup, router, schedule, user, captcha, SSE)
+- `models/`: lapisan model SQLAlchemy (`User`, `Router`, `Backup`, `Schedule`, `ActivityLog`)
+- `extensions.py`: instance `db` dan `migrate`
+- `db.py`: shim kompatibilitas (`from db import db, User, ...`)
 - `config.py`: konfigurasi Flask dan SQLAlchemy
-- `db.py`: model database
+- `scheduler.py`: penjadwalan backup (APScheduler)
+- `mikrotik.py`: klien SSH/SFTP perangkat MikroTik
+- `decorators.py`, `filters.py`, `handlers.py`, `middleware.py`, `logging_setup.py`, `cli.py`: komponen lintas-lapis
+- `ARCHITECTURE.md`: penjelasan detail arsitektur MVC
 - `docker-compose.yml`: setup container
 - `Dockerfile`: definisi image aplikasi
 - `entrypoint.sh`: startup container, migrasi, dan Gunicorn
